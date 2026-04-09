@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peta Produksi Perikanan Tangkap Indonesia 2024</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Leaflet CSS -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"
+  />
+
+  <!-- Chart.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+  <!-- App CSS -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── Animated background particles ── -->
+  <div class="particles" id="particles"></div>
+
+  <!-- ── Loading Screen ── -->
+  <div id="loading">
+    <div class="loader-fish">🐟</div>
+    <div class="loader-text">Memuat Data Perikanan Indonesia…</div>
+    <div class="loader-bar"><div class="loader-progress"></div></div>
+    <div class="loader-sub">37 Provinsi · 7.138 Komoditas · Tahun 2024</div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       HEADER
+  ══════════════════════════════════ -->
+  <header id="app-header">
+    <div class="header-left">
+      <div class="header-icon">🎣</div>
+      <div class="header-title">
+        <h1>Peta Produksi Perikanan Tangkap Indonesia</h1>
+        <p>Data Statistik Resmi · 37 Provinsi · 7.138 Komoditas</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="badge">DATA 2024</span>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════
+       STATS STRIP
+  ══════════════════════════════════ -->
+  <div class="stats-strip">
+    <div class="stat-card">
+      <div class="stat-icon">🐟</div>
+      <div>
+        <div class="stat-label">Total Produksi Nasional</div>
+        <div class="stat-value">8,03 Juta Ton</div>
+        <div class="stat-sub">Hasil Tangkap 2024</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">💰</div>
+      <div>
+        <div class="stat-label">Total Nilai Produksi</div>
+        <div class="stat-value">Rp 243,01 T</div>
+        <div class="stat-sub">Miliar Rupiah</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🏆</div>
+      <div>
+        <div class="stat-label">Provinsi Tertinggi</div>
+        <div class="stat-value">Jawa Timur</div>
+        <div class="stat-sub">619.052 ton</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🐠</div>
+      <div>
+        <div class="stat-label">Jenis Ikan Terbanyak</div>
+        <div class="stat-value">Cakalang</div>
+        <div class="stat-sub">411.753 ton nasional</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       MAIN  (map + side panel)
+  ══════════════════════════════════ -->
+  <div class="main-layout">
+
+    <!-- MAP SECTION -->
+    <div class="map-section">
+      <div id="map"></div>
+
+      <!-- Legend -->
+      <div class="map-overlay" id="map-legend">
+        <div class="legend-card">
+          <div class="legend-title" id="legend-title">Volume Produksi (ton)</div>
+          <div class="legend-items" id="legend-items">
+            <div class="legend-item"><span class="lc" style="background:#0d4a7a"></span><span>&lt; 100K</span></div>
+            <div class="legend-item"><span class="lc" style="background:#1a7aa8"></span><span>100K – 200K</span></div>
+            <div class="legend-item"><span class="lc" style="background:#00b38a"></span><span>200K – 350K</span></div>
+            <div class="legend-item"><span class="lc" style="background:#00d4aa"></span><span>350K – 500K</span></div>
+            <div class="legend-item"><span class="lc" style="background:#f0a500"></span><span>&gt; 500K</span></div>
+          </div>
+        </div>
+
+        <!-- Mode switcher -->
+        <div class="mode-card">
+          <button class="mode-btn active" data-mode="volume">🐟 Volume</button>
+          <button class="mode-btn" data-mode="nilai">💰 Nilai</button>
+          <button class="mode-btn" data-mode="spesies">🔬 Spesies</button>
+        </div>
+      </div>
+
+      <!-- Reset zoom -->
+      <button class="reset-btn" id="reset-zoom" title="Reset Zoom">⌂</button>
+    </div>
+
+    <!-- SIDE PANEL -->
+    <aside class="side-panel">
+      <!-- Tabs -->
+      <div class="panel-tabs">
+        <button class="tab-btn active" data-tab="detail">Detail</button>
+        <button class="tab-btn" data-tab="ranking">Ranking</button>
+        <button class="tab-btn" data-tab="analisis">Analisis</button>
+      </div>
+
+      <!-- ── TAB: DETAIL ── -->
+      <div class="tab-pane active" id="tab-detail">
+        <!-- Placeholder -->
+        <div class="placeholder" id="detail-placeholder">
+          <div class="ph-icon">🗺️</div>
+          <p>Klik pada <strong>provinsi di peta</strong><br>untuk melihat detail data produksi perikanan</p>
+        </div>
+
+        <!-- Content (hidden until click) -->
+        <div id="detail-content" class="hidden">
+          <div class="prov-header">
+            <div class="prov-name" id="d-name"></div>
+            <div class="prov-rank-badge" id="d-rank"></div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box accent">
+              <div class="m-label">Total Volume</div>
+              <div class="m-value" id="d-vol"></div>
+              <div class="m-unit">Ton</div>
+            </div>
+            <div class="metric-box">
+              <div class="m-label">Total Nilai</div>
+              <div class="m-value" id="d-nilai"></div>
+              <div class="m-unit">Rp. Juta</div>
+            </div>
+            <div class="metric-box">
+              <div class="m-label">Jenis Ikan</div>
+              <div class="m-value" id="d-spesies"></div>
+              <div class="m-unit">Komoditas</div>
+            </div>
+            <div class="metric-box">
+              <div class="m-label">Harga Rata-Rata</div>
+              <div class="m-value" id="d-harga"></div>
+              <div class="m-unit">Rp / Kg</div>
+            </div>
+          </div>
+
+          <div class="section-label">Top 5 Tangkapan</div>
+          <div class="fish-list" id="d-fish-list"></div>
+
+          <div class="section-label">Distribusi Kelompok Ikan</div>
+          <div class="chart-wrap">
+            <canvas id="fish-donut"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── TAB: RANKING ── -->
+      <div class="tab-pane hidden" id="tab-ranking">
+        <div class="sort-row">
+          <button class="sort-btn active" data-sort="volume">Volume</button>
+          <button class="sort-btn" data-sort="nilai">Nilai</button>
+          <button class="sort-btn" data-sort="spesies">Keragaman</button>
+        </div>
+        <div class="rank-list" id="ranking-list"></div>
+      </div>
+
+      <!-- ── TAB: ANALISIS ── -->
+      <div class="tab-pane hidden" id="tab-analisis">
+        <div class="chart-block">
+          <div class="chart-label">🏆 Top 10 Jenis Ikan Nasional</div>
+          <canvas id="top-species-chart"></canvas>
+        </div>
+        <div class="chart-block" style="margin-top:1.4rem">
+          <div class="chart-label">📦 Kelompok Ikan Dominan</div>
+          <canvas id="kelompok-chart"></canvas>
+        </div>
+      </div>
+    </aside>
+  </div><!-- /.main-layout -->
+
+  <!-- Leaflet JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+  <!-- App JS -->
+  <script src="app.js"></script>
+</body>
+</html>
